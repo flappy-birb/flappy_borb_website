@@ -111,15 +111,19 @@ Filter coefficients are stored in local RAM.
 The FFT engine converts the time-domain audio signals into frequency-domain representations, allowing the system to identify the dominant frequency 
 components of the input.
 
-**Ping-pong sliding-window memory (fft_complex_ram):** Uses ping-pong buffering to manage incoming audio samples and FFT processing. This allows new 
-samples to be collected while a previously captured frame is being processed. The analysis window contains 1024 samples, and the window advances 
-by 96 samples between successive updates. Therefore, the system produces a new spectral update approximately every 16.38 ms, corresponding to an 
-update rate of approximately 61 Hz.
+**Ping-pong sliding-window memory (fft_complex_ram):** Uses the Lattice iCE40 UP5K's dedicated **Single-Port RAM IP primitive 
+(`SB_SPRAM256KA`, 256 Kbit per block)** configured as a ping-pong buffer to manage incoming audio samples and in-place FFT processing.
+Unlike standard Embedded Block RAM (EBR), instantiating the on-chip SPRAM IP provides high-density storage for the complex 32-bit 
+sample frames (`16-bit Real + 16-bit Imag`) without exhausting limited EBR blocks—allowing new audio samples to be collected in one 
+bank while the previously captured 1024-sample frame is transformed in the other. The window advances by 96 samples between successive
+updates, producing a new spectral update approximately every 16.38 ms (an update rate of approximately 61 Hz).
 
-**Butterfly datapath (fft_datapath and fft_rom_bank):** Implements a 1024-point, 10-stage decimation-in-time FFT for the processed voice signal 
-and reference noise signal. Complex twiddle factors are retrieved from fft_rom_bank and used in the butterfly calculations. The FPGA's dedicated 
-SB_MAC16 hardware multiplier blocks support the fixed-point multiplication operations. Scaling between FFT stages helps prevent numerical overflow. 
-The resulting complex frequency-domain values are converted into magnitudes, producing 512 positive-frequency bins for each channel.
+**Butterfly Datapath (`fft_datapath` and `fft_rom_bank`):** Performs the 1024-point FFT computation over 10 stages for both the
+processed voice signal and reference noise signal. During each stage, the butterfly datapath combines pairs of complex samples
+using twiddle factors retrieved from `fft_rom_bank`, which stores the precomputed coefficients in embedded block RAM (EBR).
+Complex multiplications are implemented using the FPGA's dedicated `SB_MAC16` hardware multipliers, while fixed-point scaling
+between stages helps prevent numerical overflow. After all 10 stages, the resulting frequency-domain samples are converted
+to magnitudes, producing 512 positive-frequency bins for each signal.
 
 ::: {.callout-note collapse="true"}
 ## FFT Calculations Block Diagrams
@@ -197,3 +201,12 @@ estimate to determine the appropriate game response.
 
 :::
 :::
+
+## Verification and Testbenches
+
+To verify the functionality of the FPGA design, we developed simulation testbenches for key modules in the signal-processing 
+and communication pipelines. Each testbench applies controlled input stimuli to a module and checks its outputs against expected 
+behavior. This allows us to evaluate individual modules independently, identify design errors, and verify correct operation across 
+a range of input conditions.
+
+The following sections describe the testbenches developed for the FPGA modules, including their purpose, test procedures, and results.
