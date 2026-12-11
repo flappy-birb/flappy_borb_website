@@ -45,7 +45,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-445b8638c3d06994fee0907d791121c4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-172ba59bd5e0b52282274ba0c0cc16fc.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -139,7 +139,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#new-hardware" id="toc-new-hardware" class="nav-link" data-scroll-target="#new-hardware">New Hardware</a>
   <ul class="collapse">
   <li><a href="#i2s-mems-microphones-ics-43434" id="toc-i2s-mems-microphones-ics-43434" class="nav-link" data-scroll-target="#i2s-mems-microphones-ics-43434">I2S MEMS Microphones — ICS-43434</a></li>
-  <li><a href="#tft-lcd-display-st7789-driver" id="toc-tft-lcd-display-st7789-driver" class="nav-link" data-scroll-target="#tft-lcd-display-st7789-driver">TFT LCD Display + ST7789 Driver</a></li>
+  <li><a href="#tft-lcd-display" id="toc-tft-lcd-display" class="nav-link" data-scroll-target="#tft-lcd-display">TFT LCD Display</a></li>
   </ul></li>
   <li><a href="#bom" id="toc-bom" class="nav-link" data-scroll-target="#bom">BOM</a></li>
   </ul>
@@ -164,17 +164,6 @@ Figure&nbsp;1: System Block Diagram
 </figcaption>
 </figure>
 </div>
-<p><a href="#fig-system-sch" class="quarto-xref">Figure&nbsp;2</a> shows the connections and various communication protocols used to interface between the microphones, FPGA, MCU, and display.</p>
-<div id="fig-system-sch" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-system-sch-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="images/sysschematic.png" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-system-sch-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2: System Schematic
-</figcaption>
-</figure>
-</div>
 </section>
 <section id="new-hardware" class="level1">
 <h1>New Hardware</h1>
@@ -184,9 +173,8 @@ Figure&nbsp;2: System Schematic
 <p>The two microphones capture the player’s voice and ambient background noise. One microphone serves as the primary audio input, while the second provides a reference signal for noise cancellation.</p>
 <p>Both microphones connect directly to the iCE40 UP5K FPGA through a shared I2S interface using 3.3 V logic. They share a 3.0 MHz serial clock (SCK), a 46.875 kHz word-select clock (WS), and a common serial data line (SD). Their channel-select (SEL) pins are configured for opposite I2S channels, allowing both microphones to transmit their 24-bit audio samples over the same data line.</p>
 </section>
-<section id="tft-lcd-display-st7789-driver" class="level2">
-<h2 class="anchored" data-anchor-id="tft-lcd-display-st7789-driver">TFT LCD Display + ST7789 Driver</h2>
-<p>The TFT LCD display contains a ST7789 driver that communicates to the STM32 Nucleo32 MCU through a 4-wire SPI interface. The SPI interface uses chip select (CS), a serial clock (SCK), a master-out slave-in (MOSI) line, and a data/command (DC) line. The baud rate between the display and the MCU is 1.25MHz.</p>
+<section id="tft-lcd-display" class="level2">
+<h2 class="anchored" data-anchor-id="tft-lcd-display">TFT LCD Display</h2>
 </section>
 </section>
 <section id="bom" class="level1">
@@ -300,7 +288,7 @@ Figure&nbsp;2: System Schematic
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/flappy-birb\.github\.io\/flappy_borb_website\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
