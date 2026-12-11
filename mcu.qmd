@@ -1,1 +1,26 @@
 # MCU Overview
+
+The STM32 Nucleo board serves as the central microcontroller for our Voice-Controlled Flappy Bird system. It handles real-time game rendering, input processing, and communication with the FPGA. The board's ARM Cortex-M4 core provides sufficient processing power for the game loop, while its peripherals enable interfacing with the FPGA and other necessary components.
+
+## UART Communication with the FPGA
+The FPGA to MCU communication is single directional since the MCU only took input from the FPGA and did not send data back. The UART interface communicated over a 115200 baud rate. Since the FPGA constantly sends FFT information to the MCU, instead of constantly polling the UART in the main loop, the UART transmission acts as an interrupt every time new data is received to not block the main game and display loop. 
+
+## SPI Communication with the TFT LCD display and ST7789 driver
+The ST7789 driver on the display exposes a 4 wire SPI interface for communication with the MCU. The only signals are CS, SCK, MOSI, and DC (data/command). Since no data is coming back from the display, the MCU uses a simplex SPI communication interface. On the MCU side, the SPI interface continuously sends data and polls the FIFO and BSY bits to make sure new data isn't sent if the FIFO is not empty. The ST7789 driver has an on chip RAM, where each bit in memory corresponds to a pixel on the display, so every update does not require rewriting the entire frame. 
+
+## Game logic
+Game logic for flappy bird is relatively simple, if the bird touches the pipe, then the game ends and the player must restart the game. Otherwise, the score increases the moment the bird successfully passes through a pipe. The conditions that are checked are whether the right edge of the bird is touching the left edge of a pipe, whether the top of the bird is touching the bottom of the top pipe, and whether the bottom of the bird is touching the top of the bottom pipe. 
+
+The macros in game specifies a minimum and maximum frequency, which defines the height of the bird at a specific input frequency. The game runs in a continuous while loop, and constantly calculates the bird's position, checks for collisions, and updates the score accordingly.
+
+## Sprites
+The three main sprites were the bird, the pipes, and the score. The bird was 34x24 pixels, and the bird is kept between columns 94 and 126, only the height changes. The main creates a list of 3 pipes, each defined by a height and a position. The top and bottom pipes each have a 64 pixel spacing in between them for the bird to pass through. 
+
+## Display logic
+At the beginning of the game, the entire screen including background, the bird at a preset height, and a score of 0 is displayed on the screen. Once the loop starts, the pipe starts shifting in and bird height changes according to the input frequency. The display is updated accordingly, showing the new positions of the pipes and the updated bird height. 
+
+When the bird height changes, the entire original bird sprite is written over in white background to clear the previous position, and then the new bird is completely redrawn at the new height. This is because even a one row shift significantly changes the corresponding pixels on the display, so there is no point in calculating which pixels stay unchanged. 
+
+However for every iteration of the game loop, the pipe update is constant, it just moves one column to the left. Since the bulk of the pipe stays the same color across columns, a smaller static update with less pixels than the entire pipe is sufficient to move the pipe accordingly without rerendering the entire pipe. Every new pipe has a randomly generated height for the pipe, ensuring spontaneity in the game. 
+
+For the score, the score is parsed digit by digit, and the corresponding sprite for each digit is rendered on the screen. The game can support at most 3 digits for the score since it is unlikely for the player to exceed 999 points in a single game. The score is located at the top center of the screen. This means that when the top pipe collides with the score, the pipe update only extends to the row below the score rather than to the top of the screen. 

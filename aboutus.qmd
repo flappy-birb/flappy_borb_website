@@ -17,16 +17,16 @@ We are engineering students at **Harvey Mudd College** who designed and built **
 ::: {.card .h-100 .p-4 .shadow-sm}
 
 ::: {.text-center .mb-3}
-
+![](images/headshot.jpeg){fig-alt="Huanhuan Huang" width="170" height="170" .rounded-circle style="object-fit: cover;"}
 
 ### Huanhuan Huang {.mt-3 .mb-1}
 **Class of 2027 | Engineering Major**
 :::
 
-*Add Huanhuan's bio here.*
+Huanhuan is a senior Engineering major at Harvey Mudd College, focusing on electrical and computer engineering. She is interested in chip design and verification, robotics, and embedded systems. Through her coursework, projects, research, and industry experience, she has gained hands-on experience in FPGA development, processor design, and embedded system design. Outside of engineering, she enjoys video games, badminton, escape rooms, andtrivia.
 
 ::: {.mt-auto .pt-2 .text-center}
-[LinkedIn](https://www.linkedin.com/){aria-label="Huanhuan Huang LinkedIn"}
+[LinkedIn](https://www.linkedin.com/in/huanhuan--huang/){aria-label="Huanhuan Huang LinkedIn"}
 :::
 
 :::

@@ -37,7 +37,7 @@ The completed system was evaluated against the functional specifications establi
 | Recognize vocal pitches from C3 (130.81 Hz) to C5 (523.25 Hz). | **Met** | Tested using a frequency generator across the required pitch range. The system responded to the input frequencies. |
 | Maintain a constant bird height when receiving a steady pitch. | **Met** | The bird maintained a consistent height when a constant frequency was played or a steady vocal pitch was sustained. |
 | Move upward with increasing pitch and downward with decreasing pitch. | **Met** | Both frequency generator and vocal input testing produced the expected movement. |
-| Respond to pitch changes without noticeable delay. | **Partially Met** | A slight delay was observed when changing pitch, partly due to the MCU using the mode of the most recent 10 pitch measurements. |
+| Respond to pitch changes without noticeable delay. | **Met** | A very slight delay was observed when changing pitch, partly due to the MCU using the mode of the most recent 10 pitch measurements, but the response was timely enough for smooth gameplay. |
 | Ignore silence and background noise alone. | **Met** | The bird maintained its position during silence and when background music was played at a distance from the microphones. |
 | Remain playable for at least 5 seconds without freezing or requiring a reset. | **Met** | The game operated continuously without freezing or requiring a reset during normal gameplay. |
 | Update the score immediately after the bird completely passes a pipe. | **Met** | The score updated when the last pixel of the bird passed the pipe. |

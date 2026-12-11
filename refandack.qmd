@@ -8,8 +8,6 @@
 
 # Acknowledgements
 
-We would like to thank Prof. Spencer, Prof. Brake, and the E155 teaching assistants for their instruction and support throughout the 
-course. The knowledge and skills we gained in E155 provided the foundation for designing and developing this system.
+We would like to thank Prof. Spencer, Prof. Brake, and the E155 teaching assistants for their instruction and support throughout the course. The knowledge and skills we gained in E155 provided the foundation for designing and developing this system.
 
-We would also like to give special thanks to Professor Brake for developing Jacquard FPGA, which made FPGA development more accessible 
-and allowed us to focus on implementing and testing our system.
+We would also like to give special thanks to Professor Brake for developing Jacquard FPGA, which made FPGA development more accessible and allowed us to focus on implementing and testing our system.
