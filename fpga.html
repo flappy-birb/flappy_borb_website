@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>fpga – Flappy Bird Website</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-445b8638c3d06994fee0907d791121c4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Flappy Bird Website</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./system-architecture.html"> 
+<span class="menu-text">System Architecture</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./fpga.html" aria-current="page"> 
+<span class="menu-text">FPGA Design</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./mcu.html"> 
+<span class="menu-text">MCU Design</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./refandack.html"> 
+<span class="menu-text">References and Acknowledgements</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./aboutus.html"> 
+<span class="menu-text">About Us</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#fpga-design-overview" id="toc-fpga-design-overview" class="nav-link active" data-scroll-target="#fpga-design-overview">FPGA Design Overview</a>
+  <ul class="collapse">
+  <li><a href="#fpga-top-level-architecture" id="toc-fpga-top-level-architecture" class="nav-link" data-scroll-target="#fpga-top-level-architecture">FPGA Top-Level Architecture</a></li>
+  <li><a href="#system-clocking-and-dataflow-architecture" id="toc-system-clocking-and-dataflow-architecture" class="nav-link" data-scroll-target="#system-clocking-and-dataflow-architecture">System Clocking and Dataflow Architecture</a></li>
+  <li><a href="#subsystem-and-rtl-module-breakdown" id="toc-subsystem-and-rtl-module-breakdown" class="nav-link" data-scroll-target="#subsystem-and-rtl-module-breakdown">Subsystem and RTL Module Breakdown</a>
+  <ul class="collapse">
+  <li><a href="#audio-front-end-and-test-signal-generator-audio_frontend" id="toc-audio-front-end-and-test-signal-generator-audio_frontend" class="nav-link" data-scroll-target="#audio-front-end-and-test-signal-generator-audio_frontend">Audio Front-End and Test Signal Generator (audio_frontend)</a></li>
+  <li><a href="#time-domain-adaptive-noise-cancellation-nlms_canceler" id="toc-time-domain-adaptive-noise-cancellation-nlms_canceler" class="nav-link" data-scroll-target="#time-domain-adaptive-noise-cancellation-nlms_canceler">Time-Domain Adaptive Noise Cancellation (nlms_canceler)</a></li>
+  </ul></li>
+  <li><a href="#dual-channel-1024-point-fft-engine-dual_fft_engine" id="toc-dual-channel-1024-point-fft-engine-dual_fft_engine" class="nav-link" data-scroll-target="#dual-channel-1024-point-fft-engine-dual_fft_engine">Dual-Channel 1024-Point FFT Engine (dual_fft_engine)</a></li>
+  <li><a href="#spectral-subtraction-and-pitch-detection-pitch_core" id="toc-spectral-subtraction-and-pitch-detection-pitch_core" class="nav-link" data-scroll-target="#spectral-subtraction-and-pitch-detection-pitch_core">Spectral Subtraction and Pitch Detection (pitch_core)</a></li>
+  <li><a href="#uart-telemetry-and-packet-serialization-uart_pitch_reporter-and-uart_tx" id="toc-uart-telemetry-and-packet-serialization-uart_pitch_reporter-and-uart_tx" class="nav-link" data-scroll-target="#uart-telemetry-and-packet-serialization-uart_pitch_reporter-and-uart_tx">UART Telemetry and Packet Serialization (uart_pitch_reporter and uart_tx)</a></li>
+  <li><a href="#verification-and-testbenches" id="toc-verification-and-testbenches" class="nav-link" data-scroll-target="#verification-and-testbenches">Verification and Testbenches</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+
+
+
+
+<section id="fpga-design-overview" class="level1">
+<h1>FPGA Design Overview</h1>
+<p>The iCE40 UP5K FPGA serves as a dedicated digital signal processing (DSP) co-processor for the voice-controlled Flappy Bird game. Operating from a 12 MHz master clock (clk) generated by the on-chip oscillator, the FPGA processes audio from two ICS-43434 I2S MEMS microphones. Its processing pipeline performs audio acquisition, decimation, noise reduction, frequency analysis, and pitch detection. The resulting pitch information and voice-detection status are transmitted to the STM32 microcontroller over UART, where they are used to control the bird’s movement.</p>
+<section id="fpga-top-level-architecture" class="level2">
+<h2 class="anchored" data-anchor-id="fpga-top-level-architecture">FPGA Top-Level Architecture</h2>
+<p><a href="#fig-img1" class="quarto-xref">Figure&nbsp;1</a>, shows the top-level FPGA architecture and the flow of audio data through the processing pipeline, from microphone acquisition to pitch detection and UART transmission.</p>
+<div id="fig-img1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-img1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/top.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-img1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: FPGA Top-Level Block Diagram
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="system-clocking-and-dataflow-architecture" class="level2">
+<h2 class="anchored" data-anchor-id="system-clocking-and-dataflow-architecture">System Clocking and Dataflow Architecture</h2>
+<p>The FPGA implements a streaming, fixed-point signal processing pipeline. Audio acquisition and digital signal processing operate at different effective sample rates to reduce the computational load of the frequency analysis.</p>
+<p>Audio acquisition domain (46.875 kHz): The I2S receiver interfaces with both microphones using a 3 MHz serial clock (sck), generated by dividing the 12 MHz master clock by four. The word-select clock (ws) changes between microphone channels every 32 serial clock cycles, producing one stereo frame every 64 cycles. This results in a sampling rate of 46.875 kHz per channel.</p>
+<p>Decimated DSP domain (5,859.375 Hz): An 8× decimation stage reduces the effective sample rate to 5,859.375 Hz. At this rate, a 1024-point FFT analyzes approximately 174.8 ms of audio per frame. The resulting frequency-bin spacing is approximately 5.72 Hz, calculated as</p>
+<p><span class="math display">\[
+\Delta f = \frac{5,859.375}{1024}
+\approx 5.72\text{ Hz/bin}.
+\]</span></p>
+<p>This frequency resolution supports pitch estimation across the target C3–C5 vocal range (130.81–523.25 Hz).</p>
+</section>
+<section id="subsystem-and-rtl-module-breakdown" class="level2">
+<h2 class="anchored" data-anchor-id="subsystem-and-rtl-module-breakdown">Subsystem and RTL Module Breakdown</h2>
+<section id="audio-front-end-and-test-signal-generator-audio_frontend" class="level3">
+<h3 class="anchored" data-anchor-id="audio-front-end-and-test-signal-generator-audio_frontend">Audio Front-End and Test Signal Generator (audio_frontend)</h3>
+<p>The audio front-end receives microphone data, converts it into parallel PCM samples, and prepares the signals for subsequent processing.</p>
+<p><strong>Stereo I2S receiver (i2s_stereo_rx):</strong> Deserializes 24-bit signed two’s-complement audio samples from the shared I2S data line (sd). The receiver uses the word-select signal (ws) to distinguish between the left and right microphone channels.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>audio_frontend block_diagram
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="fig-img3" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-img3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/audio_frontend.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-img3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: audio_frontend
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p><strong>CIC decimation filter (cic_decim):</strong> Reduces both 24-bit audio streams by a factor of eight using a Cascaded Integrator-Comb (CIC) filter. The integrator stages operate at the original 46.875 kHz sample rate, while the comb stages operate at the reduced 5,859.375 Hz rate. This architecture provides low-pass filtering during decimation without requiring hardware multipliers.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>cic_decim block_diagram
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="fig-img6" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-img6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/cic_decim.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-img6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: cic_decim
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p><strong>Gain and saturation (pcm_gain_sat):</strong> Applies programmable digital gain using bit shifts to increase the amplitude of low-level microphone signals. The output is represented as signed 16-bit PCM data. Saturation logic clamps values to the range of −32,768 to 32,767 to prevent arithmetic overflow and wraparound.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>pcm_gain_sat block_diagram
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="fig-img7" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-img7-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/pcm_gain_sat.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-img7-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: pcm_gain_sat
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p><strong>Direct digital synthesis test tone generator (tone_gen_core):</strong> Provides synthetic test signals that can be selected in place of microphone input when tone_sel[2:0] is nonzero. A 16-bit phase accumulator (STEP_INC = 16’d879) and a 1024-entry sine lookup table (sine.hex) generate test tones across the configured frequency range of 0–550 Hz. This allows the processing pipeline to be evaluated using known input frequencies without requiring an external audio source.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>tone_gen_core block_diagram
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="fig-img4" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-img4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/tone_gen_core.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-img4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: tone_gen_core
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="time-domain-adaptive-noise-cancellation-nlms_canceler" class="level3">
+<h3 class="anchored" data-anchor-id="time-domain-adaptive-noise-cancellation-nlms_canceler">Time-Domain Adaptive Noise Cancellation (nlms_canceler)</h3>
+<p>The time-domain noise cancellation stage reduces background noise before frequency analysis using a Normalized Least Mean Squares (NLMS) adaptive filter.</p>
+<p><strong>NLMS processing (nlms_math and nlms_ram_bank):</strong> The primary microphone signal (voice_pcm) serves as the desired input, containing both the user’s voice and background noise. The reference microphone signal (noise_pcm) provides an estimate of the ambient noise. The NLMS filter uses the reference signal to adapt its stored filter coefficients and estimate the correlated noise component in the primary signal. The estimated noise is then removed to produce a cleaner audio signal for the FFT stage.</p>
+<p>The filter normalizes its adaptation step size using the input signal power, helping maintain stable coefficient updates as the input amplitude changes. Filter coefficients are stored in local RAM.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>NLMS processing Block Diagrams
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="fig-gallery" class="quarto-layout-panel">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-gallery-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-gallery" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div id="fig-img8" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-img8-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/nlms_canceller.png" class="img-fluid figure-img" data-ref-parent="fig-gallery">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-img8-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(a) nlms_canceller
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-gallery" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div id="fig-img10" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-img10-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/nlms_math.png" class="img-fluid figure-img" data-ref-parent="fig-gallery">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-img10-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(b) nlms_math
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-gallery" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div id="fig-img9" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-img9-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/nlms_ram_bank.png" class="img-fluid figure-img" data-ref-parent="fig-gallery">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-img9-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(c) nlms_ram_bank
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-gallery-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="dual-channel-1024-point-fft-engine-dual_fft_engine" class="level2">
+<h2 class="anchored" data-anchor-id="dual-channel-1024-point-fft-engine-dual_fft_engine">Dual-Channel 1024-Point FFT Engine (dual_fft_engine)</h2>
+<p>The FFT engine converts the time-domain audio signals into frequency-domain representations, allowing the system to identify the dominant frequency components of the input.</p>
+<p><strong>Ping-pong sliding-window memory (fft_complex_ram):</strong> Uses the Lattice iCE40 UP5K’s dedicated <strong>Single-Port RAM IP primitive (<code>SB_SPRAM256KA</code>, 256 Kbit per block)</strong> configured as a ping-pong buffer to manage incoming audio samples and in-place FFT processing. Unlike standard Embedded Block RAM (EBR), instantiating the on-chip SPRAM IP provides high-density storage for the complex 32-bit sample frames (<code>16-bit Real + 16-bit Imag</code>) without exhausting limited EBR blocks—allowing new audio samples to be collected in one bank while the previously captured 1024-sample frame is transformed in the other. The window advances by 96 samples between successive updates, producing a new spectral update approximately every 16.38 ms (an update rate of approximately 61 Hz).</p>
+<p><strong>Butterfly Datapath (<code>fft_datapath</code> and <code>fft_rom_bank</code>):</strong> Performs the 1024-point FFT computation over 10 stages for both the processed voice signal and reference noise signal. During each stage, the butterfly datapath combines pairs of complex samples using twiddle factors retrieved from <code>fft_rom_bank</code>, which stores the precomputed coefficients in embedded block RAM (EBR). Complex multiplications are implemented using the FPGA’s dedicated <code>SB_MAC16</code> hardware multipliers, while fixed-point scaling between stages helps prevent numerical overflow. After all 10 stages, the resulting frequency-domain samples are converted to magnitudes, producing 512 positive-frequency bins for each signal.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>FFT Calculations Block Diagrams
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="fig-gallery" class="quarto-layout-panel">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-gallery-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-gallery" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div id="fig-img11" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-img11-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/dual_fft_engine.png" class="img-fluid figure-img" data-ref-parent="fig-gallery">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-img11-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(a) dual_fft_engine
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-gallery" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div id="fig-img12" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-img12-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/fft_datapath.png" class="img-fluid figure-img" data-ref-parent="fig-gallery">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-img12-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(b) fft_datapath
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-gallery-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="spectral-subtraction-and-pitch-detection-pitch_core" class="level2">
+<h2 class="anchored" data-anchor-id="spectral-subtraction-and-pitch-detection-pitch_core">Spectral Subtraction and Pitch Detection (pitch_core)</h2>
+<p>After the FFT, the pitch-processing stage further reduces residual noise and estimates the user’s vocal pitch.</p>
+<p><strong>Spectral subtraction (spectral_subtractor):</strong> Performs frequency-domain noise reduction by subtracting a scaled reference noise magnitude from the primary voice magnitude. The subtraction is defined as</p>
+<p><span class="math display">\[
+\alpha \cdot \text{noise\_mag}[k]
+\]</span></p>
+<p>where (k) represents the frequency bin and <span class="math inline">\(\alpha\)</span> is the noise scaling factor. Negative results are clamped to zero. This process reduces frequency components that are also present in the reference microphone signal.</p>
+<p><strong>Vocal-band peak detection (pitch_decision):</strong> Searches the positive-frequency FFT bins for the largest spectral magnitude within a configured frequency range of approximately 75–550 Hz. The in_band comparator restricts peak detection to bins between MIN_BIN and MAX_BIN, excluding frequencies outside the selected vocal range. The bin with the largest magnitude is used to estimate the input pitch. At the end of the bin sweep, the module compares the maximum magnitude (max_mag) against NOISE_THRESH. If the magnitude exceeds the threshold, the system asserts voiced_flag to indicate a valid voice input and pulses pitch_done to signal that a new pitch estimate is available.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Pitch Determination Block Diagrams
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="fig-gallery" class="quarto-layout-panel">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-gallery-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-gallery" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div id="fig-img2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-img2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/pitch_core.png" class="img-fluid figure-img" data-ref-parent="fig-gallery">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-img2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(a) pitch_core
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-gallery" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div id="fig-img13" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-img13-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/spectral_subtractor.png" class="img-fluid figure-img" data-ref-parent="fig-gallery">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-img13-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(b) spectral_subtractor
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-gallery" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div id="fig-img14" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-img14-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/pitch_decision.png" class="img-fluid figure-img" data-ref-parent="fig-gallery">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-img14-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(c) pitch_decision
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-gallery-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="uart-telemetry-and-packet-serialization-uart_pitch_reporter-and-uart_tx" class="level2">
+<h2 class="anchored" data-anchor-id="uart-telemetry-and-packet-serialization-uart_pitch_reporter-and-uart_tx">UART Telemetry and Packet Serialization (uart_pitch_reporter and uart_tx)</h2>
+<p>The UART subsystem packages the pitch estimate and voice-detection status for transmission to the STM32 microcontroller.</p>
+<p><strong>Packet framing (uart_pitch_reporter):</strong> When pitch_done is asserted, the module captures the estimated FFT bin (best_bin[9:0]), peak magnitude (peak_mag[15:0]), and voice-detection flag (voiced_flag). It then serializes the information into an eight-byte packet:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: center;">Byte</th>
+<th>Contents</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">0</td>
+<td><code>0xAA</code></td>
+<td>First synchronization byte</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1</td>
+<td><code>0x55</code></td>
+<td>Second synchronization byte</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2</td>
+<td><code>{7'd0, voiced_flag}</code></td>
+<td>Voice-detection status</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">3</td>
+<td><code>{6'd0, best_bin[9:8]}</code></td>
+<td>FFT bin, upper bits</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">4</td>
+<td><code>best_bin[7:0]</code></td>
+<td>FFT bin, lower bits</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">5</td>
+<td><code>peak_mag[15:8]</code></td>
+<td>Peak magnitude, upper byte</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">6</td>
+<td><code>peak_mag[7:0]</code></td>
+<td>Peak magnitude, lower byte</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">7</td>
+<td><code>xor_sum[7:0]</code></td>
+<td>XOR checksum over bytes 0–6</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Serial transmission (uart_tx):</strong> Transmits each packet byte asynchronously using standard UART framing with one start bit, eight data bits, and one stop bit. The STM32 receives the packet, checks its synchronization bytes and checksum, and uses the voice-detection flag and pitch estimate to determine the appropriate game response.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>UART transmission Block Diagrams
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="fig-gallery" class="quarto-layout-panel">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-gallery-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-gallery" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div id="fig-img15" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-img15-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/uart_pitch_reporter.png" class="img-fluid figure-img" data-ref-parent="fig-gallery">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-img15-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(a) uart_pitch_reporter
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-gallery" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div id="fig-img16" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-img16-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/uart_tx.png" class="img-fluid figure-img" data-ref-parent="fig-gallery">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-img16-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(b) uart_tx
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-gallery-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="verification-and-testbenches" class="level2">
+<h2 class="anchored" data-anchor-id="verification-and-testbenches">Verification and Testbenches</h2>
+<p>To verify the functionality of the FPGA design, we developed simulation testbenches for key modules in the signal-processing and communication pipelines. Each testbench applies controlled input stimuli to a module and checks its outputs against expected behavior. This allows us to evaluate individual modules independently, identify design errors, and verify correct operation across a range of input conditions.</p>
+<p>The following sections describe the testbenches developed for the FPGA modules, including their purpose, test procedures, and results.</p>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
