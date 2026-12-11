@@ -139,9 +139,11 @@ After the FFT, the pitch-processing stage further reduces residual noise and est
 **Spectral subtraction (spectral_subtractor):** Performs frequency-domain noise reduction by subtracting a scaled reference noise magnitude 
 from the primary voice magnitude. The subtraction is defined as
 
-$$\alpha\cdot\text{noise_mag}[k]\right$$,
+$$
+\alpha \cdot \text{noise\_mag}[k]
+$$
 
-where (k) represents the frequency bin and $$\alpha$$ is the noise scaling factor. Negative results are clamped to zero. This process reduces 
+where (k) represents the frequency bin and $\alpha$ is the noise scaling factor. Negative results are clamped to zero. This process reduces 
 frequency components that are also present in the reference microphone signal.
 
 **Vocal-band peak detection (pitch_decision):** Searches the positive-frequency FFT bins for the largest spectral magnitude within a configured 
@@ -169,6 +171,7 @@ The UART subsystem packages the pitch estimate and voice-detection status for tr
 
 **Packet framing (uart_pitch_reporter):** When pitch_done is asserted, the module captures the estimated FFT bin (best_bin[9:0]), peak magnitude 
 (peak_mag[15:0]), and voice-detection flag (voiced_flag). It then serializes the information into an eight-byte packet:
+
 | Byte | Contents                | Description                 |
 |:----:|-------------------------|-----------------------------|
 | 0    | `0xAA`                  | First synchronization byte  |

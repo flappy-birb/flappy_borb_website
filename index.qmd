@@ -17,8 +17,34 @@ The MCU uses this information to control the bird's movement while handling the 
 and scoring. By combining real-time audio processing with embedded game development, we created an interactive version of Flappy 
 Bird controlled entirely through vocal pitch.
 
+## Final Design
+
+The final design integrates the FPGA, MCU, two I2S microphones, and TFT LCD display into a complete voice-controlled Flappy Bird 
+system. The FPGA handles audio acquisition and pitch detection, while the MCU manages gameplay and display updates. The image 
+below show the completed hardware and assembled system.
+
+## Final Demonstration
+
+The following video demonstrates the completed system during gameplay, including voice-controlled bird movement, obstacle avoidance, 
+and score tracking.
 
 # Results
+
+The completed system was evaluated against the functional specifications established in the project proposal. Testing was performed using both a frequency generator application and direct vocal input. The results are summarized below.
+
+| Specification | Status | Test Results |
+|:---|:---:|:---|
+| Recognize vocal pitches from C3 (130.81 Hz) to C5 (523.25 Hz). | **Met** | Tested using a frequency generator across the required pitch range. The system responded to the input frequencies. |
+| Maintain a constant bird height when receiving a steady pitch. | **Met** | The bird maintained a consistent height when a constant frequency was played or a steady vocal pitch was sustained. |
+| Move upward with increasing pitch and downward with decreasing pitch. | **Met** | Both frequency generator and vocal input testing produced the expected movement. |
+| Respond to pitch changes without noticeable delay. | **Partially Met** | A slight delay was observed when changing pitch, partly due to the MCU using the mode of the most recent 10 pitch measurements. |
+| Ignore silence and background noise alone. | **Met** | The bird maintained its position during silence and when background music was played at a distance from the microphones. |
+| Remain playable for at least 5 seconds without freezing or requiring a reset. | **Met** | The game operated continuously without freezing or requiring a reset during normal gameplay. |
+| Update the score immediately after the bird completely passes a pipe. | **Met** | The score updated when the last pixel of the bird passed the pipe. |
+| Display at least two pipes during gameplay, with smooth and consistent movement. | **Met** | Two pipes were displayed during normal gameplay, with brief exceptions during startup and pipe replacement. |
+
+
+
 
 # Code
 [Git repository for Flappy Bird](https://github.com/flappy-birb/flappy_bird)

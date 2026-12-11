@@ -1,0 +1,15 @@
+# References
+
+1. FPGARelated, *"CIC Filter — FPGA Glossary,"* FPGARelated.com. [Online]. Available: <https://www.fpgarelated.com/glossary/cic-filter>
+
+2. N. B, L. M. George, R. Johnson, A. Joy, S. Biju, and B. Manohar, *"FPGA-based Adaptive Noise Cancellation System for Audio Systems,"* in *2025 2nd International Conference on Trends in Engineering Systems and Technologies (ICTEST)*, Kochi, India, 2025, pp. 1–6, doi: 10.1109/ICTEST64710.2025.11042313. [Online]. Available: <https://www.semanticscholar.org/paper/FPGA-based-Adaptive-Noise-Cancellation-System-for-N.-Johnson/028643062db23336eb2c5e4c2eab21e34809e492>
+
+3. C. Chase, *"FFT Tutorial (6.111 Introductory Digital Systems Laboratory Handout),"* Massachusetts Institute of Technology (MIT), Cambridge, MA, USA, Fall 2017. [Online]. Available: <https://web.mit.edu/6.111/www/f2017/handouts/FFTtutorial121102.pdf>
+
+# Acknowledgements
+
+We would like to thank Prof. Spencer, Prof. Brake, and the E155 teaching assistants for their instruction and support throughout the 
+course. The knowledge and skills we gained in E155 provided the foundation for designing and developing this system.
+
+We would also like to give special thanks to Professor Brake for developing Jacquard FPGA, which made FPGA development more accessible 
+and allowed us to focus on implementing and testing our system.

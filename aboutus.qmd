@@ -1,0 +1,54 @@
+---
+title: "About the Team"
+subtitle: "E155 Microprocessor-Based Systems — Fall 2026"
+page-layout: full
+toc: false
+---
+
+
+We are engineering students at **Harvey Mudd College** who designed and built **Voice-Controlled Flappy Bird** for our E155 (Microprocessor-Based Systems) final project. Combining real-time FPGA digital signal processing with embedded C game rendering on an STM32 microcontroller, our system turns live vocal pitch into responsive arcade gameplay.
+
+
+---
+
+::: {.grid .gap-4}
+
+::: {.g-col-12 .g-col-md-6}
+::: {.card .h-100 .p-4 .shadow-sm}
+
+::: {.text-center .mb-3}
+
+
+### Huanhuan Huang {.mt-3 .mb-1}
+**Class of 2027 | Engineering Major**
+:::
+
+*Add Huanhuan's bio here.*
+
+::: {.mt-auto .pt-2 .text-center}
+[LinkedIn](https://www.linkedin.com/){aria-label="Huanhuan Huang LinkedIn"}
+:::
+
+:::
+:::
+
+::: {.g-col-12 .g-col-md-6}
+::: {.card .h-100 .p-4 .shadow-sm}
+
+::: {.text-center .mb-3}
+![](images/1788098564202.jpeg){fig-alt="Joshua Ikehara" width="170" height="170" .rounded-circle style="object-fit: cover;"}
+
+### Joshua Ikehara {.mt-3 .mb-1}
+**Class of 2027 | Engineering Major**
+:::
+
+Joshua Ikehara is a senior Engineering major at Harvey Mudd College, focusing on electrical engineering. He is interested in electrical engineering, embedded systems, and integrated hardware-software systems, particularly in aerospace and spacecraft applications. Through his coursework, research, and industry experience, he has worked with FPGA design, digital signal processing, circuit development, and automated hardware testing. He previously worked as an Electrical Engineering Test Intern at Terran Orbital, where he developed automated test systems for spacecraft electrical power hardware. Outside of engineering, he enjoys playing volleyball, rock climbing, and participating in escape room challenges.
+
+::: {.mt-auto .pt-2 .text-center}
+[LinkedIn](https://www.linkedin.com/in/joshua-ikehara/){aria-label="Joshua Ikehara LinkedIn"}
+:::
+
+:::
+:::
+
+:::

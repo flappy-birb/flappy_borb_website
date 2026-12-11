@@ -13,7 +13,11 @@ website:
         text: FPGA Design
       - href: mcu.qmd
         text: MCU Design
-      - about.qmd
+      - href: refandack.qmd
+        text: References and Acknowledgements
+      - href: aboutus.qmd
+        text: About Us
+
 
 format:
   html:
