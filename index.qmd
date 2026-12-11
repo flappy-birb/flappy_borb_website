@@ -6,66 +6,19 @@ date: 12/11/2026
 ---
 
 # Abstract
-Flappy Bird is a popular game that many people grew up playing. In this project, we put a twist on the game, where instead of tapping a screen to control bird movement, the users control the bird using their voice by trying to sing at higher pitches to make the bird fly higher. To build this game, we used two microphones, a display, an MCU, and an FPGA.
+Flappy Bird is a popular game that many people grew up playing. In this project, we put a twist on the classic game by replacing 
+traditional touchscreen or button controls with voice input. Players control the bird's vertical movement by singing at different 
+pitches, with higher pitches moving the bird upward and lower pitches moving it downward.
 
-# Schematics and Block Diagrams
-::: {.callout-note collapse="true"}
-## Schematics
-![block_diagram](images/sysblockdiagram.png)
-:::
+To implement this system, we used two I2S microphones, a microcontroller (MCU), a field-programmable gate array (FPGA), and a TFT 
+LCD display. The microphones capture the user's voice, which is processed on the FPGA using a custom audio processing pipeline to 
+identify the fundamental frequency of the input. The FPGA then transmits the detected pitch information to the MCU over UART. 
+The MCU uses this information to control the bird's movement while handling the game's graphics, obstacles, collision detection, 
+and scoring. By combining real-time audio processing with embedded game development, we created an interactive version of Flappy 
+Bird controlled entirely through vocal pitch.
 
-::: {.callout-note collapse="true"}
-## FPGA Block Diagrams
-::: {#fig-gallery layout-nrow=16}
-![top.sv](images/top.png){#fig-img1}
-
-![pitch_core](images/pitch_core.png){#fig-img2}
-
-![audio_frontend](images/audio_frontend.png){#fig-img3}
-
-![tone_gen_core](images/tone_gen_core.png){#fig-img4}
-
-![i2s_stereo_rx](images/i2s_stereo_rx.png){#fig-img5}
-
-![cic_decim](images/cic_decim.png){#fig-img6}
-
-![pcm_gain_sat](images/pcm_gain_sat.png){#fig-img7}
-
-![nlms_canceller](images/nlms_canceller.png){#fig-img8}
-
-![nlms_ram_bank](images/nlms_ram_bank.png){#fig-img9}
-
-![nlms_math](images/nlms_math.png){#fig-img10}
-
-![dual_fft_engine](images/dual_fft_engine.png){#fig-img11}
-
-![fft_datapath](images/fft_datapath.png){#fig-img12}
-
-![spectral_subtractor](images/spectral_subtractor.png){#fig-img13}
-
-![pitch_decision](images/pitch_decision.png){#fig-img14}
-
-![uart_pitch_reporter](images/uart_pitch_reporter.png){#fig-img15}
-
-![uart_tx](images/uart_tx.png){#fig-img16}
-:::
-:::
-# MCU Overview
-
-
-# FPGA Overview
-
-# New Hardware
-Aside from the FPGA and MCU, we incorporated two microphones for user input as well as a display for showing the game. We chose to use the ICS43434 microphones, and a LCD TFT display that uses the ST7789 driver which includes an on-chip memory, which allows the MCU to not need to generate the entire frame every update. 
 
 # Results
-
-# BOM
-|Part|Quantity|Price|Source|
-|----|---------|-----|-------|
-|Adafruit I2S MEMS Microphone Breakout - ICS-43434|2|$8.95|Adafruit|
-|LCD TFT Display with ST7789 Driver|1|$18.95|Sparkfun|
-|Total||$36.85||
 
 # Code
 [Git repository for Flappy Bird](https://github.com/flappy-birb/flappy_bird)

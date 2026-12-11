@@ -1,0 +1,35 @@
+# Schematics and Block Diagrams
+
+@{fig-system-blk} shows the system block diagram that illustrates the overall architecture and communication between the major 
+hardware components. It shows how audio input is captured by the microphones, processed by the FPGA, and sent to the MCU, 
+which controls the game and updates the display.
+
+![System Block Diagram](images/sysblockdiagram.png){#fig-system-blk}
+
+
+# New Hardware
+Aside from the FPGA and MCU, we incorporated two microphones for user input as well as a display for showing the game. We chose to 
+use the ICS43434 microphones, and a LCD TFT display that uses the ST7789 driver which includes an on-chip memory, which allows the 
+MCU to not need to generate the entire frame every update. 
+
+## I2S MEMS Microphones — ICS-43434
+
+The two microphones capture the player's voice and ambient background noise. One microphone serves as the primary audio input, while 
+the second provides a reference signal for noise cancellation. 
+
+Both microphones connect directly to the iCE40 UP5K FPGA through a shared I2S interface using 3.3 V logic. They share a 3.0 MHz 
+serial clock (SCK), a 46.875 kHz word-select clock (WS), and a common serial data line (SD). Their channel-select (SEL) pins are 
+configured for opposite I2S channels, allowing both microphones to transmit their 24-bit audio samples over the same data line.
+
+## TFT LCD Display 
+
+
+# BOM
+
+The following table summarizes the additional hardware components used in the project, including their quantities, prices, and sources.
+
+|Part|Quantity|Price|Source|
+|----|---------|-----|-------|
+|Adafruit I2S MEMS Microphone Breakout - ICS-43434|2|$8.95|Adafruit|
+|LCD TFT Display with ST7789 Driver|1|$18.95|Sparkfun|
+|Total||$36.85||

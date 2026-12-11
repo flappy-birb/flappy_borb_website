@@ -7,6 +7,12 @@ website:
     left:
       - href: index.qmd
         text: Home
+      - href: system-architecture.qmd
+        text: System Architecture
+      - href: fpga.qmd
+        text: FPGA Design
+      - href: mcu.qmd
+        text: MCU Design
       - about.qmd
 
 format:

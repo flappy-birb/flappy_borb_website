@@ -1,0 +1,58 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "E155 Flappy Bird FA2026",
+    "section": "",
+    "text": "Abstract\nFlappy Bird is a popular game that many people grew up playing. In this project, we put a twist on the game, where instead of tapping a screen to control bird movement, the users control the bird using their voice by trying to sing at higher pitches to make the bird fly higher. To build this game, we used two microphones, a display, an MCU, and an FPGA.\n\n\nSchematics and Block Diagrams\n\n\n\n\n\n\nNoteSchematics\n\n\n\n\n\n\n\n\nblock_diagram\n\n\n\n\n\n\n\n\n\n\n\nNoteFPGA Block Diagrams\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n(a) top.sv\n\n\n\n\n\n\n\n\n\n\n\n\n\n(b) pitch_core\n\n\n\n\n\n\n\n\n\n\n\n\n\n(c) audio_frontend\n\n\n\n\n\n\n\n\n\n\n\n\n\n(d) tone_gen_core\n\n\n\n\n\n\n\n\n\n\n\n\n\n(e) i2s_stereo_rx\n\n\n\n\n\n\n\n\n\n\n\n\n\n(f) cic_decim\n\n\n\n\n\n\n\n\n\n\n\n\n\n(g) pcm_gain_sat\n\n\n\n\n\n\n\n\n\n\n\n\n\n(h) nlms_canceller\n\n\n\n\n\n\n\n\n\n\n\n\n\n(i) nlms_ram_bank\n\n\n\n\n\n\n\n\n\n\n\n\n\n(j) nlms_math\n\n\n\n\n\n\n\n\n\n\n\n\n\n(k) dual_fft_engine\n\n\n\n\n\n\n\n\n\n\n\n\n\n(l) fft_datapath\n\n\n\n\n\n\n\n\n\n\n\n\n\n(m) spectral_subtractor\n\n\n\n\n\n\n\n\n\n\n\n\n\n(n) pitch_decision\n\n\n\n\n\n\n\n\n\n\n\n\n\n(o) uart_pitch_reporter\n\n\n\n\n\n\n\n\n\n\n\n\n\n(p) uart_tx\n\n\n\n\n\n\n\nFigure 1\n\n\n\n\n\n\n\n\nMCU Overview\n\n\nFPGA Overview\n\n\nNew Hardware\nAside from the FPGA and MCU, we incorporated two microphones for user input as well as a display for showing the game. We chose to use the ICS43434 microphones, and a LCD TFT display that uses the ST7789 driver which includes an on-chip memory, which allows the MCU to not need to generate the entire frame every update.\n\n\nResults\n\n\nBOM\n\n\n\nPart\nQuantity\nPrice\nSource\n\n\n\n\nAdafruit I2S MEMS Microphone Breakout - ICS-43434\n2\n$8.95\nAdafruit\n\n\nLCD TFT Display with ST7789 Driver\n1\n$18.95\nSparkfun\n\n\nTotal\n\n$36.85\n\n\n\n\n\n\nCode\nGit repository for Flappy Bird\n\n\nFinished Design and Demo"
+  },
+  {
+    "objectID": "index.html#abstract",
+    "href": "index.html#abstract",
+    "title": "Project Title",
+    "section": "Abstract",
+    "text": "Abstract\nWrite a concise 150–250 word summary covering: 1. The Problem / Goal: What did you set out to build and why? 2. System Architecture: How do the MCU (STM32) and FPGA (iCE40) divide the workload? 3. Key Results: Highlight concrete, quantitative outcomes (e.g., latency, frame rate, accuracy, frequency).\n\n\n\n\n\n\nFigure 1: Finished hardware prototype mounted and running."
+  },
+  {
+    "objectID": "index.html#project-demonstration",
+    "href": "index.html#project-demonstration",
+    "title": "Project Title",
+    "section": "Project Demonstration",
+    "text": "Project Demonstration\nWatch our full system demonstration below (also archived in the course Google Drive as LastName1_LastName2_VideoName)."
+  },
+  {
+    "objectID": "index.html#team-bios",
+    "href": "index.html#team-bios",
+    "title": "Project Title",
+    "section": "Team Bios",
+    "text": "Team Bios\n\n\n\nName 1\nMajor & Class Year (e.g., Engineering ’27)\nBrief 3–4 sentence bio highlighting your role on the project (e.g., FPGA Verilog design, SPI interface, PCB/breadboard integration) and your technical interests.\n\n\n\n\n\nName 2\nMajor & Class Year (e.g., Engineering ’27)\nBrief 3–4 sentence bio highlighting your role on the project (e.g., STM32 C firmware, sensor drivers, signal processing, verification) and your technical interests."
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "About this site"
+  },
+  {
+    "objectID": "mcu-fpga.html",
+    "href": "mcu-fpga.html",
+    "title": "About",
+    "section": "",
+    "text": "About this site"
+  },
+  {
+    "objectID": "results-bom.html",
+    "href": "results-bom.html",
+    "title": "About",
+    "section": "",
+    "text": "About this site"
+  },
+  {
+    "objectID": "system-design.html",
+    "href": "system-design.html",
+    "title": "About",
+    "section": "",
+    "text": "About this site"
+  }
+]
