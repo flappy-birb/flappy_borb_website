@@ -210,3 +210,155 @@ behavior. This allows us to evaluate individual modules independently, identify 
 a range of input conditions.
 
 The following sections describe the testbenches developed for the FPGA modules, including their purpose, test procedures, and results.
+
+#### Top-Level System Testbench
+
+Verifies end-to-end operation of the FPGA audio processing system, from I2S input through pitch detection and UART reporting. Uses 
+a simulated 12 MHz clock and a selected tone expected to produce approximately 1,007 Hz. Captures the eight-byte UART packet and 
+checks valid start/stop bits, packet headers (0xA5, 0x5A), and reported frequency within 970–1,030 Hz which can be seen in @fig-tb_top.  
+
+![produced waves from tb_top](images\tb_top-waves-1211-2136.png){#fig-tb_top}
+
+#### Audio Frontend Verification
+The audio frontend was verified using a SystemVerilog testbench that generates 41 stereo I2S frames containing constant voice
+and noise samples. The left channel carries a positive input sample of +16,000, while the right channel carries a negative 
+input sample of −32,000. The testbench verifies correct I2S data reception, CIC decimation by a factor of 8, and PCM gain scaling. 
+After accounting for the CIC filter's pipeline behavior and gain response, the expected outputs are +960 for the voice channel and 
+−1,922 for the noise channel. Successful operation was reached as seen in @fig-imgaudiofrontend
+
+![produced waves from tb_audio_frontend](images/tb_audio_frontend-waves-1211-1656.png){#fig-imgaudiofrontend}
+
+#### CIC Decimator Verification
+The CIC decimator was verified using a SystemVerilog testbench that applies 40 constant input samples of 1000 to a three-stage 
+CIC filter with a decimation factor of 8. The testbench verifies correct decimation, output timing, and gain normalization. 
+Since the theoretical DC gain is \(8^3 = 512\), the filter applies a 9-bit right shift to maintain unity gain. Successful operation 
+is confirmed when the decimated output settles to 1000 and whch can be seen in @fig-cic_decim.
+
+![produced waves from tb_cic_decim](images\tb_cic_decim-waves-1211-1700.png){#fig-cic_decim}
+
+#### Dual FFT Engine Verification
+
+The dual FFT engine was verified using a SystemVerilog testbench that generates 1,024 samples for two independent input channels. 
+The voice channel receives a 16,000-amplitude sinusoidal signal at FFT bin 50, while the noise channel receives a 12,000-amplitude 
+sinusoidal signal at FFT bin 120. The testbench verifies FFT processing, frequency-bin identification, and magnitude calculations 
+for both channels. Successful operation is confirmed when the maximum spectral magnitudes occur at bin 50 for voice and bin 120 
+for noise, with both peak magnitudes exceeding the minimum threshold of 100. @fig-dual_fft_engine shows the testbench that demonstrates
+that this module is working and this condition has been met.
+
+![produced waves from tb_cic_decim](images\tb_dual_fft_engine-waves-1211-1705.png){#fig-dual_fft_engine}
+
+#### FFT Complex RAM Verification
+
+The FFT complex RAM was verified using a SystemVerilog testbench that writes and reads test patterns across the full 2,048-address 
+memory space, covering both the voice (addresses 0–1023) and noise (addresses 1024–2047) banks. Each write stores a 16-bit real and 
+imaginary component at the selected address. The testbench then performs synchronous readback and compares the retrieved values 
+against the original data. Successful operation is confirmed when all real and imaginary values match their expected values across 
+both memory banks.
+
+![produced waves from tb_fft_complex_ram](images\tb_fft_complex_ram-waves-1211-1711.png){#fig-fft_complex_ram}
+
+#### FFT Datapath Verification
+
+The FFT datapath was verified using a SystemVerilog testbench that evaluates three key operations: Hann windowing, 
+complex multiplication and radix-2 butterfly calculations, and magnitude estimation. The testbench first verifies that a voice 
+sample of 16,000 multiplied by a Hann coefficient of 0.5 produces an output of 8,000. It then applies known complex inputs and 
+twiddle factors to verify the butterfly outputs, expecting $SA = 1250 + j750$ and $SB = -250 + j1250$. Finally, it verifies 
+the alpha-max-plus-beta-min magnitude approximation using real and imaginary inputs of −300 and 400, respectively, expecting 
+a magnitude of 550. Successful operation is confirmed when all three operations produce their expected outputs as seen in 
+@fig-fft_datapath
+
+![produced waves from tb_fft_complex_ram](images\tb_fft_datapath-waves-1211-1718.png){#fig-fft_datapath}
+
+#### FFT ROM Bank Verification
+
+The testbench verifies the Hann window ROM's endpoint values and symmetry, along with the FFT twiddle ROM's expected signs 
+and quadrant mirroring. Successful operation is confirmed when all checks pass and the testbench displays as seen in @fig-fft_rom_bank.
+
+
+![produced waves from tb_fft_complex_ram](images\tb_fft_rom_bank-waves-1211-1724.png){#fig-fft_rom_bank}
+
+#### I2S Stereo Receiver Verification
+
+The testbench verifies that the I2S receiver correctly captures and separates 24-bit voice and noise samples from two stereo frames. 
+It checks that the received samples match the expected values and that both channels produce at least two valid samples.
+
+
+![produced waves from tb_i2s_stereo_rx](images\tb_i2s_stereo_rx-waves-1211-2045.png){#fig-tb_i2s_stereo_rx}
+
+#### NLMS Noise Canceller Verification
+
+The testbench feeds 1,500 white-noise samples into the NLMS canceller, with the primary input containing delayed noise components 
+of $0.5x[n-1] + 0.25x[n-2]$. Since no desired speech is present, clean_out is expected to approach zero as the filter converges. 
+The testbench verifies that the late residual error is less than one-third of the initial error, confirming at least a 66% noise 
+reduction as seen in @fig-tb_nlms_canceller.
+
+![produced waves from tb_nlms_canceller](images\tb_nlms_canceller-waves-1211-2053.png){#fig-tb_nlms_canceller}
+
+#### NLMS Math Verification
+
+The testbench verifies the NLMS arithmetic operations, including signed multiplication, absolute-value calculation, positive and 
+negative saturation, and adaptive-step normalization. Expected outputs include a product of −250,000, saturation at +32,767 and 
+−32,768, and normalized step errors of 0 and 128 for the two test cases. 
+
+![produced waves from tb_nlms_math](images\tb_nlms_math-waves-1211-2058.png){#fig-tb_nlms_math}
+
+#### NLMS RAM Bank Verification
+
+The testbench verifies read/write functionality for all 32 entries of the NLMS input and weight RAM banks. It writes unique data 
+patterns to each address, then reads them back after the expected one-cycle latency. The output values (xk and wk) are expected 
+to exactly match the written data, confirming correct memory storage and retrieval.
+
+![produced waves from tb_nlms_ram_bank](images\tb_nlms_ram_bank-waves-1211-2059.png){#fig-tb_nlms_ram_bank}
+
+#### PCM Gain and Saturation Verification
+
+The testbench verifies that 24-bit signed PCM inputs are divided by 16 and converted to 16-bit outputs. It checks positive and 
+negative values, zero input, and saturation at the 16-bit limits of +32,767 and −32,768. Successful operation is confirmed when 
+all outputs match their expected values.
+
+![produced waves from tb_pcm_gain_sat](images\tb_pcm_gain_sat-waves-1211-2101.png){#fig-tb_pcm_gain_sat}
+
+#### Pitch Core Verification
+
+The testbench verifies end-to-end pitch detection using an internally generated 2 kHz tone. After FFT processing, it expects 
+sound_o to be high, the detected frequency bin (bin_o) to be between 86 and 89, and the reported frequency (freq_o) to be between 
+1,970 and 2,040 Hz. It also allows time to observe the UART transmission of the detected pitch. This can all be seen in @fig-tb_pitch_core   
+
+![produced waves from tb_pitch_core](images\tb_pitch_core-waves-1211-2110.png){#fig-tb_pitch_core}
+
+#### Pitch Decision Verification
+
+The testbench verifies reset settling behavior, sound detection, and frequency calculation. After the initial settling frame, an input 
+magnitude of 200 is expected to trigger sound detection with sound_o = 1, FFT bin 77, and a reported frequency of 440 Hz which can all be seen in @fig-tb_pitch_decision
+
+![produced waves from tb_pitch_decision](images\tb_pitch_decision-waves-1211-2114.png){#fig-tb_pitch_decision}
+
+#### Spectral Subtractor Verification
+
+The testbench verifies noise estimation and spectral subtraction across two FFT frames. In Frame 0, it expects the largest cleaned 
+magnitude to be 725 at bin 42, while bin 99 should be clamped to zero because the estimated noise exceeds the voice magnitude. 
+In Frame 1, the noise estimate updates using an IIR filter, reducing the expected peak magnitude at bin 42 from 725 to 588 which can be seen in @fig-tb_pitch_decision.
+
+![produced waves from tb_spectral_subtractor](images\tb_spectral_subtractor-waves-1211-2118.png){#fig-tb_pitch_decision}
+
+#### Tone Generator Core Testbench
+
+Verifies that tone_gen_core mutes both outputs when tone_sel=0 and generates an active sine wave when tone_sel=3. The test expects 
+all muted samples to be zero, at least 20 of 30 generated voice samples to be nonzero, and gen_noise_pcm to remain zero throughout.
+
+![produced waves from tb_tone_gen_core](images\tb_tone_gen_core-waves-1211-2121.png){#fig-tb_tone_gen_core}
+
+#### UART Pitch Reporter Testbench
+
+Verifies UART packet formatting and transmission for detected and muted signals. Checks the start and stop bits of all eight bytes, 
+packet headers (0xA5, 0x5A), and transmitted bin, magnitude, and frequency values. When sound=1, expects bin 77, saturated magnitude 
+65,535, and frequency 440 Hz. When sound=0, expects bin and frequency to be zero while magnitude remains 30.
+
+![produced waves from tb_uart_pitch_reporter](images\tb_uart_pitch_reporter-waves-1211-2125.png){#fig-tb_uart_pitch_reporter}
+
+#### UART Transmitter Testbench
+
+Verifies that uart_tx correctly transmits bytes using UART framing. Tests 0xA5, 0x5A, 0x00, and 0xFF, checking the low start bit, 
+eight data bits (LSB first), and high stop bit. All captured frames must match the transmitted bytes.
+
+![produced waves from tb_uart_tx](images\tb_uart_tx-waves-1211-2127.png){#fig-tb_uart_tx}
