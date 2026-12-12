@@ -1,31 +1,80 @@
 [
   {
-    "objectID": "system-architecture.html",
-    "href": "system-architecture.html",
-    "title": "Schematics and Block Diagrams",
-    "section": "",
-    "text": "Figure 1 shows the system block diagram that illustrates the overall architecture and communication between the major hardware components. It shows how audio input is captured by the microphones, processed by the FPGA, and sent to the MCU, which controls the game and updates the display.\n\n\n\n\n\n\nFigure 1: System Block Diagram"
-  },
-  {
-    "objectID": "system-architecture.html#i2s-mems-microphones-ics-43434",
-    "href": "system-architecture.html#i2s-mems-microphones-ics-43434",
-    "title": "Schematics and Block Diagrams",
-    "section": "I2S MEMS Microphones — ICS-43434",
-    "text": "I2S MEMS Microphones — ICS-43434\nThe two microphones capture the player’s voice and ambient background noise. One microphone serves as the primary audio input, while the second provides a reference signal for noise cancellation.\nBoth microphones connect directly to the iCE40 UP5K FPGA through a shared I2S interface using 3.3 V logic. They share a 3.0 MHz serial clock (SCK), a 46.875 kHz word-select clock (WS), and a common serial data line (SD). Their channel-select (SEL) pins are configured for opposite I2S channels, allowing both microphones to transmit their 24-bit audio samples over the same data line."
-  },
-  {
-    "objectID": "system-architecture.html#tft-lcd-display",
-    "href": "system-architecture.html#tft-lcd-display",
-    "title": "Schematics and Block Diagrams",
-    "section": "TFT LCD Display",
-    "text": "TFT LCD Display"
-  },
-  {
     "objectID": "mcu.html",
     "href": "mcu.html",
     "title": "MCU Overview",
     "section": "",
-    "text": "MCU Overview"
+    "text": "The STM32 Nucleo board serves as the central microcontroller for our Voice-Controlled Flappy Bird system. It handles real-time game rendering, input processing, and communication with the FPGA. The board’s ARM Cortex-M4 core provides sufficient processing power for the game loop, while its peripherals enable interfacing with the FPGA and other necessary components.\n\n\nThe FPGA to MCU communication is single directional since the MCU only took input from the FPGA and did not send data back. The UART interface communicated over a 115200 baud rate. Since the FPGA constantly sends FFT information to the MCU, instead of constantly polling the UART in the main loop, the UART transmission acts as an interrupt every time new data is received to not block the main game and display loop.\n\n\n\nThe ST7789 driver on the display exposes a 4 wire SPI interface for communication with the MCU. The only signals are CS, SCK, MOSI, and DC (data/command). Since no data is coming back from the display, the MCU uses a simplex SPI communication interface. On the MCU side, the SPI interface continuously sends data and polls the FIFO and BSY bits to make sure new data isn’t sent if the FIFO is not empty. The ST7789 driver has an on chip RAM, where each bit in memory corresponds to a pixel on the display, so every update does not require rewriting the entire frame.\n\n\n\nGame logic for flappy bird is relatively simple, if the bird touches the pipe, then the game ends and the player must restart the game. Otherwise, the score increases the moment the bird successfully passes through a pipe. The conditions that are checked are whether the right edge of the bird is touching the left edge of a pipe, whether the top of the bird is touching the bottom of the top pipe, and whether the bottom of the bird is touching the top of the bottom pipe.\nThe macros in game specifies a minimum and maximum frequency, which defines the height of the bird at a specific input frequency. The game runs in a continuous while loop, and constantly calculates the bird’s position, checks for collisions, and updates the score accordingly.\n\n\n\nThe three main sprites were the bird, the pipes, and the score. The bird was 34x24 pixels, and the bird is kept between columns 94 and 126, only the height changes. The main creates a list of 3 pipes, each defined by a height and a position. The top and bottom pipes each have a 64 pixel spacing in between them for the bird to pass through.\n\n\n\nAt the beginning of the game, the entire screen including background, the bird at a preset height, and a score of 0 is displayed on the screen. Once the loop starts, the pipe starts shifting in and bird height changes according to the input frequency. The display is updated accordingly, showing the new positions of the pipes and the updated bird height.\nWhen the bird height changes, the entire original bird sprite is written over in white background to clear the previous position, and then the new bird is completely redrawn at the new height. This is because even a one row shift significantly changes the corresponding pixels on the display, so there is no point in calculating which pixels stay unchanged.\nHowever for every iteration of the game loop, the pipe update is constant, it just moves one column to the left. Since the bulk of the pipe stays the same color across columns, a smaller static update with less pixels than the entire pipe is sufficient to move the pipe accordingly without rerendering the entire pipe. Every new pipe has a randomly generated height for the pipe, ensuring spontaneity in the game.\nFor the score, the score is parsed digit by digit, and the corresponding sprite for each digit is rendered on the screen. The game can support at most 3 digits for the score since it is unlikely for the player to exceed 999 points in a single game. The score is located at the top center of the screen. This means that when the top pipe collides with the score, the pipe update only extends to the row below the score rather than to the top of the screen."
+  },
+  {
+    "objectID": "mcu.html#uart-communication-with-the-fpga",
+    "href": "mcu.html#uart-communication-with-the-fpga",
+    "title": "MCU Overview",
+    "section": "",
+    "text": "The FPGA to MCU communication is single directional since the MCU only took input from the FPGA and did not send data back. The UART interface communicated over a 115200 baud rate. Since the FPGA constantly sends FFT information to the MCU, instead of constantly polling the UART in the main loop, the UART transmission acts as an interrupt every time new data is received to not block the main game and display loop."
+  },
+  {
+    "objectID": "mcu.html#spi-communication-with-the-tft-lcd-display-and-st7789-driver",
+    "href": "mcu.html#spi-communication-with-the-tft-lcd-display-and-st7789-driver",
+    "title": "MCU Overview",
+    "section": "",
+    "text": "The ST7789 driver on the display exposes a 4 wire SPI interface for communication with the MCU. The only signals are CS, SCK, MOSI, and DC (data/command). Since no data is coming back from the display, the MCU uses a simplex SPI communication interface. On the MCU side, the SPI interface continuously sends data and polls the FIFO and BSY bits to make sure new data isn’t sent if the FIFO is not empty. The ST7789 driver has an on chip RAM, where each bit in memory corresponds to a pixel on the display, so every update does not require rewriting the entire frame."
+  },
+  {
+    "objectID": "mcu.html#game-logic",
+    "href": "mcu.html#game-logic",
+    "title": "MCU Overview",
+    "section": "",
+    "text": "Game logic for flappy bird is relatively simple, if the bird touches the pipe, then the game ends and the player must restart the game. Otherwise, the score increases the moment the bird successfully passes through a pipe. The conditions that are checked are whether the right edge of the bird is touching the left edge of a pipe, whether the top of the bird is touching the bottom of the top pipe, and whether the bottom of the bird is touching the top of the bottom pipe.\nThe macros in game specifies a minimum and maximum frequency, which defines the height of the bird at a specific input frequency. The game runs in a continuous while loop, and constantly calculates the bird’s position, checks for collisions, and updates the score accordingly."
+  },
+  {
+    "objectID": "mcu.html#sprites",
+    "href": "mcu.html#sprites",
+    "title": "MCU Overview",
+    "section": "",
+    "text": "The three main sprites were the bird, the pipes, and the score. The bird was 34x24 pixels, and the bird is kept between columns 94 and 126, only the height changes. The main creates a list of 3 pipes, each defined by a height and a position. The top and bottom pipes each have a 64 pixel spacing in between them for the bird to pass through."
+  },
+  {
+    "objectID": "mcu.html#display-logic",
+    "href": "mcu.html#display-logic",
+    "title": "MCU Overview",
+    "section": "",
+    "text": "At the beginning of the game, the entire screen including background, the bird at a preset height, and a score of 0 is displayed on the screen. Once the loop starts, the pipe starts shifting in and bird height changes according to the input frequency. The display is updated accordingly, showing the new positions of the pipes and the updated bird height.\nWhen the bird height changes, the entire original bird sprite is written over in white background to clear the previous position, and then the new bird is completely redrawn at the new height. This is because even a one row shift significantly changes the corresponding pixels on the display, so there is no point in calculating which pixels stay unchanged.\nHowever for every iteration of the game loop, the pipe update is constant, it just moves one column to the left. Since the bulk of the pipe stays the same color across columns, a smaller static update with less pixels than the entire pipe is sufficient to move the pipe accordingly without rerendering the entire pipe. Every new pipe has a randomly generated height for the pipe, ensuring spontaneity in the game.\nFor the score, the score is parsed digit by digit, and the corresponding sprite for each digit is rendered on the screen. The game can support at most 3 digits for the score since it is unlikely for the player to exceed 999 points in a single game. The score is located at the top center of the screen. This means that when the top pipe collides with the score, the pipe update only extends to the row below the score rather than to the top of the screen."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "E155 Flappy Bird FA2026",
+    "section": "",
+    "text": "Flappy Bird is a popular game that many people grew up playing. In this project, we put a twist on the classic game by replacing traditional touchscreen or button controls with voice input. Players control the bird’s vertical movement by singing at different pitches, with higher pitches moving the bird upward and lower pitches moving it downward.\nTo implement this system, we used two I2S microphones, a microcontroller (MCU), a field-programmable gate array (FPGA), and a TFT LCD display. The microphones capture the user’s voice, which is processed on the FPGA using a custom audio processing pipeline to identify the fundamental frequency of the input. The FPGA then transmits the detected pitch information to the MCU over UART. The MCU uses this information to control the bird’s movement while handling the game’s graphics, obstacles, collision detection, and scoring. By combining real-time audio processing with embedded game development, we created an interactive version of Flappy Bird controlled entirely through vocal pitch.\n\n\nThe final design integrates the FPGA, MCU, two I2S microphones, and TFT LCD display into a complete voice-controlled Flappy Bird system. The FPGA handles audio acquisition and pitch detection, while the MCU manages gameplay and display updates. The image below show the completed hardware and assembled system.\n\n\n\nThe following video demonstrates the completed system during gameplay, including voice-controlled bird movement, obstacle avoidance, and score tracking."
+  },
+  {
+    "objectID": "index.html#final-design",
+    "href": "index.html#final-design",
+    "title": "E155 Flappy Bird FA2026",
+    "section": "",
+    "text": "The final design integrates the FPGA, MCU, two I2S microphones, and TFT LCD display into a complete voice-controlled Flappy Bird system. The FPGA handles audio acquisition and pitch detection, while the MCU manages gameplay and display updates. The image below show the completed hardware and assembled system."
+  },
+  {
+    "objectID": "index.html#final-demonstration",
+    "href": "index.html#final-demonstration",
+    "title": "E155 Flappy Bird FA2026",
+    "section": "",
+    "text": "The following video demonstrates the completed system during gameplay, including voice-controlled bird movement, obstacle avoidance, and score tracking."
+  },
+  {
+    "objectID": "aboutus.html",
+    "href": "aboutus.html",
+    "title": "About the Team",
+    "section": "",
+    "text": "We are engineering students at Harvey Mudd College who designed and built Voice-Controlled Flappy Bird for our E155 (Microprocessor-Based Systems) final project. Combining real-time FPGA digital signal processing with embedded C game rendering on an STM32 microcontroller, our system turns live vocal pitch into responsive arcade gameplay.\n\n\n\n\n\n\n\nHuanhuan Huang\nClass of 2027 | Engineering Major\n\n\nHuanhuan is a senior Engineering major at Harvey Mudd College, focusing on electrical and computer engineering. She is interested in chip design and verification, robotics, and embedded systems. Through her coursework, projects, research, and industry experience, she has gained hands-on experience in FPGA development, processor design, and embedded system design. Outside of engineering, she enjoys video games, badminton, escape rooms, andtrivia.\n\nLinkedIn\n\n\n\n\n\n\n\n\nJoshua Ikehara\nClass of 2027 | Engineering Major\n\n\nJoshua Ikehara is a senior Engineering major at Harvey Mudd College, focusing on electrical engineering. He is interested in electrical engineering, embedded systems, and integrated hardware-software systems, particularly in aerospace and spacecraft applications. Through his coursework, research, and industry experience, he has worked with FPGA design, digital signal processing, circuit development, and automated hardware testing. He previously worked as an Electrical Engineering Test Intern at Terran Orbital, where he developed automated test systems for spacecraft electrical power hardware. Outside of engineering, he enjoys playing volleyball, rock climbing, and participating in escape room challenges.\n\nLinkedIn"
+  },
+  {
+    "objectID": "refandack.html",
+    "href": "refandack.html",
+    "title": "References",
+    "section": "",
+    "text": "References\n\nFPGARelated, “CIC Filter — FPGA Glossary,” FPGARelated.com. [Online]. Available: https://www.fpgarelated.com/glossary/cic-filter\nN. B, L. M. George, R. Johnson, A. Joy, S. Biju, and B. Manohar, “FPGA-based Adaptive Noise Cancellation System for Audio Systems,” in 2025 2nd International Conference on Trends in Engineering Systems and Technologies (ICTEST), Kochi, India, 2025, pp. 1–6, doi: 10.1109/ICTEST64710.2025.11042313. [Online]. Available: https://www.semanticscholar.org/paper/FPGA-based-Adaptive-Noise-Cancellation-System-for-N.-Johnson/028643062db23336eb2c5e4c2eab21e34809e492\nC. Chase, “FFT Tutorial (6.111 Introductory Digital Systems Laboratory Handout),” Massachusetts Institute of Technology (MIT), Cambridge, MA, USA, Fall 2017. [Online]. Available: https://web.mit.edu/6.111/www/f2017/handouts/FFTtutorial121102.pdf\n\n\n\nAcknowledgements\nWe would like to thank Prof. Spencer, Prof. Brake, and the E155 teaching assistants for their instruction and support throughout the course. The knowledge and skills we gained in E155 provided the foundation for designing and developing this system.\nWe would also like to give special thanks to Professor Brake for developing Jacquard FPGA, which made FPGA development more accessible and allowed us to focus on implementing and testing our system."
   },
   {
     "objectID": "fpga.html",
@@ -84,38 +133,24 @@
     "text": "To verify the functionality of the FPGA design, we developed simulation testbenches for key modules in the signal-processing and communication pipelines. Each testbench applies controlled input stimuli to a module and checks its outputs against expected behavior. This allows us to evaluate individual modules independently, identify design errors, and verify correct operation across a range of input conditions.\nThe following sections describe the testbenches developed for the FPGA modules, including their purpose, test procedures, and results."
   },
   {
-    "objectID": "aboutus.html",
-    "href": "aboutus.html",
-    "title": "About the Team",
+    "objectID": "system-architecture.html",
+    "href": "system-architecture.html",
+    "title": "Schematics and Block Diagrams",
     "section": "",
-    "text": "We are engineering students at Harvey Mudd College who designed and built Voice-Controlled Flappy Bird for our E155 (Microprocessor-Based Systems) final project. Combining real-time FPGA digital signal processing with embedded C game rendering on an STM32 microcontroller, our system turns live vocal pitch into responsive arcade gameplay.\n\n\n\n\n\nHuanhuan Huang\nClass of 2027 | Engineering Major\n\nAdd Huanhuan’s bio here.\n\nLinkedIn\n\n\n\n\n\n\n\n\nJoshua Ikehara\nClass of 2027 | Engineering Major\n\n\nJoshua Ikehara is a senior Engineering major at Harvey Mudd College, focusing on electrical engineering. He is interested in electrical engineering, embedded systems, and integrated hardware-software systems, particularly in aerospace and spacecraft applications. Through his coursework, research, and industry experience, he has worked with FPGA design, digital signal processing, circuit development, and automated hardware testing. He previously worked as an Electrical Engineering Test Intern at Terran Orbital, where he developed automated test systems for spacecraft electrical power hardware. Outside of engineering, he enjoys playing volleyball, rock climbing, and participating in escape room challenges.\n\nLinkedIn"
+    "text": "Figure 1 shows the system block diagram that illustrates the overall architecture and communication between the major hardware components. It shows how audio input is captured by the microphones, processed by the FPGA, and sent to the MCU, which controls the game and updates the display.\n\n\n\n\n\n\nFigure 1: System Block Diagram\n\n\n\nFigure 2 shows the connections and various communication protocols used to interface between the microphones, FPGA, MCU, and display.\n\n\n\n\n\n\nFigure 2: System Schematic"
   },
   {
-    "objectID": "index.html",
-    "href": "index.html",
-    "title": "E155 Flappy Bird FA2026",
-    "section": "",
-    "text": "Flappy Bird is a popular game that many people grew up playing. In this project, we put a twist on the classic game by replacing traditional touchscreen or button controls with voice input. Players control the bird’s vertical movement by singing at different pitches, with higher pitches moving the bird upward and lower pitches moving it downward.\nTo implement this system, we used two I2S microphones, a microcontroller (MCU), a field-programmable gate array (FPGA), and a TFT LCD display. The microphones capture the user’s voice, which is processed on the FPGA using a custom audio processing pipeline to identify the fundamental frequency of the input. The FPGA then transmits the detected pitch information to the MCU over UART. The MCU uses this information to control the bird’s movement while handling the game’s graphics, obstacles, collision detection, and scoring. By combining real-time audio processing with embedded game development, we created an interactive version of Flappy Bird controlled entirely through vocal pitch.\n\n\nThe final design integrates the FPGA, MCU, two I2S microphones, and TFT LCD display into a complete voice-controlled Flappy Bird system. The FPGA handles audio acquisition and pitch detection, while the MCU manages gameplay and display updates. The image below show the completed hardware and assembled system.\n\n\n\nThe following video demonstrates the completed system during gameplay, including voice-controlled bird movement, obstacle avoidance, and score tracking."
+    "objectID": "system-architecture.html#i2s-mems-microphones-ics-43434",
+    "href": "system-architecture.html#i2s-mems-microphones-ics-43434",
+    "title": "Schematics and Block Diagrams",
+    "section": "I2S MEMS Microphones — ICS-43434",
+    "text": "I2S MEMS Microphones — ICS-43434\nThe two microphones capture the player’s voice and ambient background noise. One microphone serves as the primary audio input, while the second provides a reference signal for noise cancellation.\nBoth microphones connect directly to the iCE40 UP5K FPGA through a shared I2S interface using 3.3 V logic. They share a 3.0 MHz serial clock (SCK), a 46.875 kHz word-select clock (WS), and a common serial data line (SD). Their channel-select (SEL) pins are configured for opposite I2S channels, allowing both microphones to transmit their 24-bit audio samples over the same data line."
   },
   {
-    "objectID": "index.html#final-design",
-    "href": "index.html#final-design",
-    "title": "E155 Flappy Bird FA2026",
-    "section": "",
-    "text": "The final design integrates the FPGA, MCU, two I2S microphones, and TFT LCD display into a complete voice-controlled Flappy Bird system. The FPGA handles audio acquisition and pitch detection, while the MCU manages gameplay and display updates. The image below show the completed hardware and assembled system."
-  },
-  {
-    "objectID": "index.html#final-demonstration",
-    "href": "index.html#final-demonstration",
-    "title": "E155 Flappy Bird FA2026",
-    "section": "",
-    "text": "The following video demonstrates the completed system during gameplay, including voice-controlled bird movement, obstacle avoidance, and score tracking."
-  },
-  {
-    "objectID": "refandack.html",
-    "href": "refandack.html",
-    "title": "References",
-    "section": "",
-    "text": "References\n\nFPGARelated, “CIC Filter — FPGA Glossary,” FPGARelated.com. [Online]. Available: https://www.fpgarelated.com/glossary/cic-filter\nN. B, L. M. George, R. Johnson, A. Joy, S. Biju, and B. Manohar, “FPGA-based Adaptive Noise Cancellation System for Audio Systems,” in 2025 2nd International Conference on Trends in Engineering Systems and Technologies (ICTEST), Kochi, India, 2025, pp. 1–6, doi: 10.1109/ICTEST64710.2025.11042313. [Online]. Available: https://www.semanticscholar.org/paper/FPGA-based-Adaptive-Noise-Cancellation-System-for-N.-Johnson/028643062db23336eb2c5e4c2eab21e34809e492\nC. Chase, “FFT Tutorial (6.111 Introductory Digital Systems Laboratory Handout),” Massachusetts Institute of Technology (MIT), Cambridge, MA, USA, Fall 2017. [Online]. Available: https://web.mit.edu/6.111/www/f2017/handouts/FFTtutorial121102.pdf\n\n\n\nAcknowledgements\nWe would like to thank Prof. Spencer, Prof. Brake, and the E155 teaching assistants for their instruction and support throughout the course. The knowledge and skills we gained in E155 provided the foundation for designing and developing this system.\nWe would also like to give special thanks to Professor Brake for developing Jacquard FPGA, which made FPGA development more accessible and allowed us to focus on implementing and testing our system."
+    "objectID": "system-architecture.html#tft-lcd-display-st7789-driver",
+    "href": "system-architecture.html#tft-lcd-display-st7789-driver",
+    "title": "Schematics and Block Diagrams",
+    "section": "TFT LCD Display + ST7789 Driver",
+    "text": "TFT LCD Display + ST7789 Driver\nThe TFT LCD display contains a ST7789 driver that communicates to the STM32 Nucleo32 MCU through a 4-wire SPI interface. The SPI interface uses chip select (CS), a serial clock (SCK), a master-out slave-in (MOSI) line, and a data/command (DC) line. The baud rate between the display and the MCU is 1.25MHz."
   }
 ]
