@@ -23,10 +23,14 @@ The final design integrates the FPGA, MCU, two I2S microphones, and TFT LCD disp
 system. The FPGA handles audio acquisition and pitch detection, while the MCU manages gameplay and display updates. The image 
 below show the completed hardware and assembled system.
 
+![Final Design](images/finaldesign.JPG)
+
 ## Final Demonstration
 
 The following video demonstrates the completed system during gameplay, including voice-controlled bird movement, obstacle avoidance, 
 and score tracking.
+
+{{< video https://youtube.com/watch?v=I10krlDNPD4 >}}
 
 # Results
 
@@ -49,8 +53,5 @@ The completed system was evaluated against the functional specifications establi
 # Code
 [Git repository for Flappy Bird](https://github.com/flappy-birb/flappy_bird)
 
-# Finished Design and Demo
 
-{{< video https://youtube.com/watch?v=I10krlDNPD4 >}}
 
-![Final Design](images/finaldesign.JPG)
