@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
+    <loc>https://flappy-birb.github.io/flappy_borb_website/system-architecture.html</loc>
+    <lastmod>2026-12-12T00:18:54.241Z</lastmod>
+  </url>
+  <url>
     <loc>https://flappy-birb.github.io/flappy_borb_website/mcu.html</loc>
-    <lastmod>2026-12-11T20:16:02.633Z</lastmod>
-  </url>
-  <url>
-    <loc>https://flappy-birb.github.io/flappy_borb_website/index.html</loc>
-    <lastmod>2026-12-12T00:59:30.173Z</lastmod>
-  </url>
-  <url>
-    <loc>https://flappy-birb.github.io/flappy_borb_website/aboutus.html</loc>
-    <lastmod>2026-12-11T20:16:02.544Z</lastmod>
-  </url>
-  <url>
-    <loc>https://flappy-birb.github.io/flappy_borb_website/refandack.html</loc>
-    <lastmod>2026-12-11T20:16:02.633Z</lastmod>
+    <lastmod>2026-12-12T00:18:54.238Z</lastmod>
   </url>
   <url>
     <loc>https://flappy-birb.github.io/flappy_borb_website/fpga.html</loc>
-    <lastmod>2026-12-11T20:16:02.591Z</lastmod>
+    <lastmod>2026-12-12T05:41:22.785Z</lastmod>
   </url>
   <url>
-    <loc>https://flappy-birb.github.io/flappy_borb_website/system-architecture.html</loc>
-    <lastmod>2026-12-11T20:16:02.633Z</lastmod>
+    <loc>https://flappy-birb.github.io/flappy_borb_website/aboutus.html</loc>
+    <lastmod>2026-12-12T00:18:54.224Z</lastmod>
+  </url>
+  <url>
+    <loc>https://flappy-birb.github.io/flappy_borb_website/index.html</loc>
+    <lastmod>2026-12-12T05:42:14.919Z</lastmod>
+  </url>
+  <url>
+    <loc>https://flappy-birb.github.io/flappy_borb_website/refandack.html</loc>
+    <lastmod>2026-12-12T00:18:54.240Z</lastmod>
   </url>
 </urlset>

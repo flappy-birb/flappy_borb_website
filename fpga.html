@@ -45,7 +45,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-445b8638c3d06994fee0907d791121c4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-172ba59bd5e0b52282274ba0c0cc16fc.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -645,8 +645,260 @@ Figure&nbsp;9
 <h2 class="anchored" data-anchor-id="verification-and-testbenches">Verification and Testbenches</h2>
 <p>To verify the functionality of the FPGA design, we developed simulation testbenches for key modules in the signal-processing and communication pipelines. Each testbench applies controlled input stimuli to a module and checks its outputs against expected behavior. This allows us to evaluate individual modules independently, identify design errors, and verify correct operation across a range of input conditions.</p>
 <p>The following sections describe the testbenches developed for the FPGA modules, including their purpose, test procedures, and results.</p>
+<section id="top-level-system-testbench" class="level4">
+<h4 class="anchored" data-anchor-id="top-level-system-testbench">Top-Level System Testbench</h4>
+<p>Verifies end-to-end operation of the FPGA audio processing system, from I2S input through pitch detection and UART reporting. Uses a simulated 12 MHz clock and a selected tone expected to produce approximately 1,007 Hz. Captures the eight-byte UART packet and checks valid start/stop bits, packet headers (0xA5, 0x5A), and reported frequency within 970–1,030 Hz which can be seen in <a href="#fig-tb_top" class="quarto-xref">Figure&nbsp;10</a>.</p>
+<div id="fig-tb_top" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-tb_top-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images\tb_top-waves-1211-2136.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tb_top-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;10: produced waves from tb_top
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="audio-frontend-verification" class="level4">
+<h4 class="anchored" data-anchor-id="audio-frontend-verification">Audio Frontend Verification</h4>
+<p>The audio frontend was verified using a SystemVerilog testbench that generates 41 stereo I2S frames containing constant voice and noise samples. The left channel carries a positive input sample of +16,000, while the right channel carries a negative input sample of −32,000. The testbench verifies correct I2S data reception, CIC decimation by a factor of 8, and PCM gain scaling. After accounting for the CIC filter’s pipeline behavior and gain response, the expected outputs are +960 for the voice channel and −1,922 for the noise channel. Successful operation was reached as seen in <a href="#fig-imgaudiofrontend" class="quarto-xref">Figure&nbsp;11</a></p>
+<div id="fig-imgaudiofrontend" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-imgaudiofrontend-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/tb_audio_frontend-waves-1211-1656.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-imgaudiofrontend-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11: produced waves from tb_audio_frontend
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="cic-decimator-verification" class="level4">
+<h4 class="anchored" data-anchor-id="cic-decimator-verification">CIC Decimator Verification</h4>
+<p>The CIC decimator was verified using a SystemVerilog testbench that applies 40 constant input samples of 1000 to a three-stage CIC filter with a decimation factor of 8. The testbench verifies correct decimation, output timing, and gain normalization. Since the theoretical DC gain is (8^3 = 512), the filter applies a 9-bit right shift to maintain unity gain. Successful operation is confirmed when the decimated output settles to 1000 and whch can be seen in <a href="#fig-cic_decim" class="quarto-xref">Figure&nbsp;12</a>.</p>
+<div id="fig-cic_decim" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cic_decim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images\tb_cic_decim-waves-1211-1700.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cic_decim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;12: produced waves from tb_cic_decim
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="dual-fft-engine-verification" class="level4">
+<h4 class="anchored" data-anchor-id="dual-fft-engine-verification">Dual FFT Engine Verification</h4>
+<p>The dual FFT engine was verified using a SystemVerilog testbench that generates 1,024 samples for two independent input channels. The voice channel receives a 16,000-amplitude sinusoidal signal at FFT bin 50, while the noise channel receives a 12,000-amplitude sinusoidal signal at FFT bin 120. The testbench verifies FFT processing, frequency-bin identification, and magnitude calculations for both channels. Successful operation is confirmed when the maximum spectral magnitudes occur at bin 50 for voice and bin 120 for noise, with both peak magnitudes exceeding the minimum threshold of 100. <a href="#fig-dual_fft_engine" class="quarto-xref">Figure&nbsp;13</a> shows the testbench that demonstrates that this module is working and this condition has been met.</p>
+<div id="fig-dual_fft_engine" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-dual_fft_engine-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images\tb_dual_fft_engine-waves-1211-1705.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dual_fft_engine-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;13: produced waves from tb_cic_decim
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="fft-complex-ram-verification" class="level4">
+<h4 class="anchored" data-anchor-id="fft-complex-ram-verification">FFT Complex RAM Verification</h4>
+<p>The FFT complex RAM was verified using a SystemVerilog testbench that writes and reads test patterns across the full 2,048-address memory space, covering both the voice (addresses 0–1023) and noise (addresses 1024–2047) banks. Each write stores a 16-bit real and imaginary component at the selected address. The testbench then performs synchronous readback and compares the retrieved values against the original data. Successful operation is confirmed when all real and imaginary values match their expected values across both memory banks.</p>
+<div id="fig-fft_complex_ram" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fft_complex_ram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images\tb_fft_complex_ram-waves-1211-1711.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fft_complex_ram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;14: produced waves from tb_fft_complex_ram
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="fft-datapath-verification" class="level4">
+<h4 class="anchored" data-anchor-id="fft-datapath-verification">FFT Datapath Verification</h4>
+<p>The FFT datapath was verified using a SystemVerilog testbench that evaluates three key operations: Hann windowing, complex multiplication and radix-2 butterfly calculations, and magnitude estimation. The testbench first verifies that a voice sample of 16,000 multiplied by a Hann coefficient of 0.5 produces an output of 8,000. It then applies known complex inputs and twiddle factors to verify the butterfly outputs, expecting <span class="math inline">\(SA = 1250 + j750\)</span> and <span class="math inline">\(SB = -250 + j1250\)</span>. Finally, it verifies the alpha-max-plus-beta-min magnitude approximation using real and imaginary inputs of −300 and 400, respectively, expecting a magnitude of 550. Successful operation is confirmed when all three operations produce their expected outputs as seen in <a href="#fig-fft_datapath" class="quarto-xref">Figure&nbsp;15</a></p>
+<div id="fig-fft_datapath" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fft_datapath-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images\tb_fft_datapath-waves-1211-1718.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fft_datapath-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;15: produced waves from tb_fft_complex_ram
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="fft-rom-bank-verification" class="level4">
+<h4 class="anchored" data-anchor-id="fft-rom-bank-verification">FFT ROM Bank Verification</h4>
+<p>The testbench verifies the Hann window ROM’s endpoint values and symmetry, along with the FFT twiddle ROM’s expected signs and quadrant mirroring. Successful operation is confirmed when all checks pass and the testbench displays as seen in <a href="#fig-fft_rom_bank" class="quarto-xref">Figure&nbsp;16</a>.</p>
+<div id="fig-fft_rom_bank" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fft_rom_bank-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images\tb_fft_rom_bank-waves-1211-1724.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fft_rom_bank-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;16: produced waves from tb_fft_complex_ram
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="i2s-stereo-receiver-verification" class="level4">
+<h4 class="anchored" data-anchor-id="i2s-stereo-receiver-verification">I2S Stereo Receiver Verification</h4>
+<p>The testbench verifies that the I2S receiver correctly captures and separates 24-bit voice and noise samples from two stereo frames. It checks that the received samples match the expected values and that both channels produce at least two valid samples.</p>
+<div id="fig-tb_i2s_stereo_rx" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-tb_i2s_stereo_rx-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images\tb_i2s_stereo_rx-waves-1211-2045.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tb_i2s_stereo_rx-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;17: produced waves from tb_i2s_stereo_rx
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="nlms-noise-canceller-verification" class="level4">
+<h4 class="anchored" data-anchor-id="nlms-noise-canceller-verification">NLMS Noise Canceller Verification</h4>
+<p>The testbench feeds 1,500 white-noise samples into the NLMS canceller, with the primary input containing delayed noise components of <span class="math inline">\(0.5x[n-1] + 0.25x[n-2]\)</span>. Since no desired speech is present, clean_out is expected to approach zero as the filter converges. The testbench verifies that the late residual error is less than one-third of the initial error, confirming at least a 66% noise reduction as seen in <a href="#fig-tb_nlms_canceller" class="quarto-xref">Figure&nbsp;18</a>.</p>
+<div id="fig-tb_nlms_canceller" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-tb_nlms_canceller-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images\tb_nlms_canceller-waves-1211-2053.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tb_nlms_canceller-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;18: produced waves from tb_nlms_canceller
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="nlms-math-verification" class="level4">
+<h4 class="anchored" data-anchor-id="nlms-math-verification">NLMS Math Verification</h4>
+<p>The testbench verifies the NLMS arithmetic operations, including signed multiplication, absolute-value calculation, positive and negative saturation, and adaptive-step normalization. Expected outputs include a product of −250,000, saturation at +32,767 and −32,768, and normalized step errors of 0 and 128 for the two test cases.</p>
+<div id="fig-tb_nlms_math" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-tb_nlms_math-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images\tb_nlms_math-waves-1211-2058.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tb_nlms_math-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;19: produced waves from tb_nlms_math
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="nlms-ram-bank-verification" class="level4">
+<h4 class="anchored" data-anchor-id="nlms-ram-bank-verification">NLMS RAM Bank Verification</h4>
+<p>The testbench verifies read/write functionality for all 32 entries of the NLMS input and weight RAM banks. It writes unique data patterns to each address, then reads them back after the expected one-cycle latency. The output values (xk and wk) are expected to exactly match the written data, confirming correct memory storage and retrieval.</p>
+<div id="fig-tb_nlms_ram_bank" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-tb_nlms_ram_bank-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images\tb_nlms_ram_bank-waves-1211-2059.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tb_nlms_ram_bank-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;20: produced waves from tb_nlms_ram_bank
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="pcm-gain-and-saturation-verification" class="level4">
+<h4 class="anchored" data-anchor-id="pcm-gain-and-saturation-verification">PCM Gain and Saturation Verification</h4>
+<p>The testbench verifies that 24-bit signed PCM inputs are divided by 16 and converted to 16-bit outputs. It checks positive and negative values, zero input, and saturation at the 16-bit limits of +32,767 and −32,768. Successful operation is confirmed when all outputs match their expected values.</p>
+<div id="fig-tb_pcm_gain_sat" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-tb_pcm_gain_sat-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images\tb_pcm_gain_sat-waves-1211-2101.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tb_pcm_gain_sat-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;21: produced waves from tb_pcm_gain_sat
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="pitch-core-verification" class="level4">
+<h4 class="anchored" data-anchor-id="pitch-core-verification">Pitch Core Verification</h4>
+<p>The testbench verifies end-to-end pitch detection using an internally generated 2 kHz tone. After FFT processing, it expects sound_o to be high, the detected frequency bin (bin_o) to be between 86 and 89, and the reported frequency (freq_o) to be between 1,970 and 2,040 Hz. It also allows time to observe the UART transmission of the detected pitch. This can all be seen in <a href="#fig-tb_pitch_core" class="quarto-xref">Figure&nbsp;22</a></p>
+<div id="fig-tb_pitch_core" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-tb_pitch_core-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images\tb_pitch_core-waves-1211-2110.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tb_pitch_core-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;22: produced waves from tb_pitch_core
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="pitch-decision-verification" class="level4">
+<h4 class="anchored" data-anchor-id="pitch-decision-verification">Pitch Decision Verification</h4>
+<p>The testbench verifies reset settling behavior, sound detection, and frequency calculation. After the initial settling frame, an input magnitude of 200 is expected to trigger sound detection with sound_o = 1, FFT bin 77, and a reported frequency of 440 Hz which can all be seen in <a href="#fig-tb_pitch_decision" class="quarto-xref">Figure&nbsp;24</a></p>
+<div id="fig-tb_pitch_decision" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-tb_pitch_decision-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images\tb_pitch_decision-waves-1211-2114.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tb_pitch_decision-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;23: produced waves from tb_pitch_decision
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="spectral-subtractor-verification" class="level4">
+<h4 class="anchored" data-anchor-id="spectral-subtractor-verification">Spectral Subtractor Verification</h4>
+<p>The testbench verifies noise estimation and spectral subtraction across two FFT frames. In Frame 0, it expects the largest cleaned magnitude to be 725 at bin 42, while bin 99 should be clamped to zero because the estimated noise exceeds the voice magnitude. In Frame 1, the noise estimate updates using an IIR filter, reducing the expected peak magnitude at bin 42 from 725 to 588 which can be seen in <a href="#fig-tb_pitch_decision" class="quarto-xref">Figure&nbsp;24</a>.</p>
+<div id="fig-tb_pitch_decision" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-tb_pitch_decision-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images\tb_spectral_subtractor-waves-1211-2118.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tb_pitch_decision-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;24: produced waves from tb_spectral_subtractor
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="tone-generator-core-testbench" class="level4">
+<h4 class="anchored" data-anchor-id="tone-generator-core-testbench">Tone Generator Core Testbench</h4>
+<p>Verifies that tone_gen_core mutes both outputs when tone_sel=0 and generates an active sine wave when tone_sel=3. The test expects all muted samples to be zero, at least 20 of 30 generated voice samples to be nonzero, and gen_noise_pcm to remain zero throughout.</p>
+<div id="fig-tb_tone_gen_core" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-tb_tone_gen_core-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images\tb_tone_gen_core-waves-1211-2121.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tb_tone_gen_core-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;25: produced waves from tb_tone_gen_core
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="uart-pitch-reporter-testbench" class="level4">
+<h4 class="anchored" data-anchor-id="uart-pitch-reporter-testbench">UART Pitch Reporter Testbench</h4>
+<p>Verifies UART packet formatting and transmission for detected and muted signals. Checks the start and stop bits of all eight bytes, packet headers (0xA5, 0x5A), and transmitted bin, magnitude, and frequency values. When sound=1, expects bin 77, saturated magnitude 65,535, and frequency 440 Hz. When sound=0, expects bin and frequency to be zero while magnitude remains 30.</p>
+<div id="fig-tb_uart_pitch_reporter" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-tb_uart_pitch_reporter-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images\tb_uart_pitch_reporter-waves-1211-2125.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tb_uart_pitch_reporter-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;26: produced waves from tb_uart_pitch_reporter
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="uart-transmitter-testbench" class="level4">
+<h4 class="anchored" data-anchor-id="uart-transmitter-testbench">UART Transmitter Testbench</h4>
+<p>Verifies that uart_tx correctly transmits bytes using UART framing. Tests 0xA5, 0x5A, 0x00, and 0xFF, checking the low start bit, eight data bits (LSB first), and high stop bit. All captured frames must match the transmitted bytes.</p>
+<div id="fig-tb_uart_tx" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-tb_uart_tx-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images\tb_uart_tx-waves-1211-2127.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tb_uart_tx-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;27: produced waves from tb_uart_tx
+</figcaption>
+</figure>
+</div>
 
 
+</section>
 </section>
 </section>
 
